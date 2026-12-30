@@ -1,0 +1,5 @@
+let learner=localStorage.getItem('publishing-learner');if(!learner){learner=crypto.randomUUID();localStorage.setItem('publishing-learner',learner);}
+export async function api(path,body){const res=await fetch('/api'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Learner-ID':learner},body:body===undefined?undefined:JSON.stringify(body)});const data=await res.json();if(res.status===401){window.location.assign('/login');throw new Error('登录已过期，请重新输入访问密码');}if(!res.ok)throw new Error(data.error||'请求失败，请稍后重试');return data;}
+export function formatTime(t){if(!t)return '尚未同步';return new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});}
+
+export async function uploadPdf(file){const res=await fetch('/api/custom/pdf?filename='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'application/pdf','X-Learner-ID':learner},body:file});const data=await res.json();if(res.status===401){window.location.assign('/login');throw new Error('登录已过期，请重新输入访问密码');}if(!res.ok)throw new Error(data.error||'PDF 上传失败，请稍后重试');return data;}
