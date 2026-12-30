@@ -20,4 +20,4 @@ try{
  if(length<80)throw new Error('未提取到足够文字。此 PDF 可能是扫描件或图片，请先进行 OCR 文字识别，或切换“粘贴正文”（至少 80 字）');
  parentPort.postMessage({content,article_blocks,page_count:document.numPages,empty_pages});
 }catch(error){parentPort.postMessage({error:error.name==='PasswordException'?'此 PDF 受密码保护，请上传无需密码的版本':error.name==='InvalidPDFException'?'PDF 已损坏或格式无效，请重新导出后上传':error.message?.startsWith('PDF ')||error.message?.startsWith('提取正文')||error.message?.startsWith('未提取到')?error.message:'PDF 无法读取，请重新导出为文字型 PDF 后上传'});}
-finally{await document?.destroy();}
+finally{if(document){if(typeof document.destroy==='function')await document.destroy();else await document.cleanup?.();}}
