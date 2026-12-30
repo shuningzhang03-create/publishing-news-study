@@ -71,9 +71,9 @@ Mac 可双击 `启动网站.command` 启动已安装依赖、已构建的网站�
 docker compose up -d --build
 ```
 
-访问 `http://服务器IP:8011`。数据库保存在 `publishing_data` 数据卷。Docker 配置已提供，本次未执行 Docker 构建验证。当前没有发布到公网或 GitHub。
+访问 `http://127.0.0.1:8011`。数据库保存在 `publishing_data` 数据卷。Docker 配置已提供，本次未执行 Docker 构建验证。源码仓库：https://github.com/shuningzhang03-create/publishing-news-study 。网站尚未公开部署。
 
-此项目的 Node/SQLite 后端需在持久服务器或容器中运行，不能直接作为 GitHub Pages 静态站运行，也不是 Sites 的 Worker 部署格式。公网开放给多人前，需增加访问认证和按用户的调用限额；当前会话 ID 用于本机学习记录区分，不是账号登录体系。
+此项目的 Node/SQLite 后端需在持久服务器或容器中运行，不能直接作为 GitHub Pages 静态站运行，也不是 Sites 的 Worker 部署格式。已加入统一访问密码；如需大规模开放，可另行增加个人账号与调用限额；当前会话 ID 用于本机学习记录区分，不是账号登录体系。
 
 ## AI 配置与行为
 
@@ -87,7 +87,7 @@ AIHUBMIX_MODEL=deepseek-flash
 - `ai_configured` 只代表密钥已填写，不代表有效、可达或有余额。
 - 一次完整材料生成调用一次模型；正文最多分析前 18000 字，并在超长时提示截断。
 - 网络错误、密钥错误、余额不足、限流及不完整输出会明确反馈；不会生成假 AI 材料。
-- 仅允许读取 `https://www.nppa.gov.cn/xxfb/` 下的原文，禁止服务端跟随重定向到其他站点；解析脚本中的标题字符串但不执行远程脚本。
+- 官方同步限定国家新闻出版署栏目；自选链接支持经过公共地址校验的 HTTP/HTTPS 网页。不执行远程页面脚本。
 - 课程映射是教学建议，不是教材原始目录；原文证据做精确字符串匹配，未匹配时标注待核验。
 - 自选新闻为本地共享课程素材，会显示在新闻库中；不适合录入私人材料。
 
@@ -135,7 +135,7 @@ GitHub 仓库地址和网站访问网址彼此独立。仓库公开也可以保�
 
 公开部署可选支持 Docker 的 Web Service，例如 Render：
 
-1. 在自己的 GitHub 账号新建仓库，上传本项目源码；需要向老师提交的就是该仓库地址（当前尚未创建远程仓库）。
+1. 在自己的 GitHub 账号新建仓库，上传本项目源码；需要向老师提交的就是该仓库地址：https://github.com/shuningzhang03-create/publishing-news-study。
 2. 在部署平台新建 Web Service，连接该仓库，选择 Docker，使用根目录 Dockerfile。平台应提供 HTTPS。不要选择 Static Site。
 3. 在平台的私密环境变量界面设置 `AIHUBMIX_API_KEY`、`AIHUBMIX_BASE_URL=https://api.deepseek.com`、`AIHUBMIX_MODEL=deepseek-flash` 和本地 `.env` 中的 `AUTH_PASSWORD_HASH` 值。不要把 `.env` 上传到仓库。
 4. 设置 `NODE_ENV=production`、`COOKIE_SECURE=true`、`HOST=0.0.0.0`、`DATA_DIR=/app/backend/data`。平台的 `PORT` 优先于 `PUBLISHING_PORT`。如果平台明确使用一个受信反向代理，配置 `TRUST_PROXY=1`；不要让不受信客户端直连该代理后的应用端口。
