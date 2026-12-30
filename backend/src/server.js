@@ -17,7 +17,15 @@ app.use(express.json({limit:'100kb'}));
 app.use((req,res,next)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-  if(req.method==='POST'&&req.headers.origin){try{if(new URL(req.headers.origin).host!==req.headers.host)return res.status(403).json({error:'不支持跨站写入请求'});}catch{return res.status(403).json({error:'无效来源'});}}
+   if(req.method==='POST'&&req.headers.origin){try{
+    const origin=new URL(req.headers.origin);
+    if(!['http:','https:'].includes(origin.protocol)||origin.username||origin.password)
+      return res.status(403).json({error:'无效来源'});
+    const publicOrigin=process.env.TRUST_PROXY==='1'?(process.env.PUBLIC_ORIGIN||'').trim():'';
+    // Use an operator-configured origin, never a client-supplied forwarded header.
+    const allowed=publicOrigin?origin.origin===new URL(publicOrigin).origin:origin.host===req.headers.host;
+    if(!allowed)return res.status(403).json({error:'不支持跨站写入请求'});
+  }catch{return res.status(403).json({error:'无效来源'});}}
   next();
 });
 installAuth(app,db);
